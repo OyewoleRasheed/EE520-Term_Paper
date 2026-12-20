@@ -1,0 +1,14 @@
+metric,value
+total_loss_kw,202.6771169693193
+total_loss_matpower_mw,0.203
+min_vm,0.913090481608193
+min_vm_bus,18.0
+p_gen_kw,3917.6770693688923
+q_gen_kvar,2435.1409283781322
+iterations,3.0
+max_mismatch_pu,7.46750438568311e-09
+max_abs_dvm,0.0004961042999647169
+max_abs_dva_deg,0.00048447326211567554
+max_abs_dp_mw,0.0048498596463455446
+max_abs_dq_mvar,0.004930926767044097
+max_abs_dloss_mw,0.0004462981497409829

@@ -1,0 +1,14 @@
+*.pdf
+*.log
+iis_diagnostic_*.txt
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+.venv/
+__pycache__/
+.pytest_cache/
+
+.venv/
+__pycache__/
+.pytest_cache/

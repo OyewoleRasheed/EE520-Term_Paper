@@ -1,0 +1,126 @@
+\documentclass[conference,onecolumn,11pt]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Proposal: Verifying Peer-to-Peer Negawatt Trades with AC Power Flow and State Estimation}
+
+\author{\IEEEauthorblockN{Ezzeldin Ismail}
+\IEEEauthorblockA{\textit{Department of Electrical Engineering} \\
+\textit{King Fahd University of Petroleum \& Minerals}\\
+Instructor: Dr.~Abdulaziz Al-Qwbaiban}
+}
+\author{\IEEEauthorblockN{Rasheed Oyewole}
+\IEEEauthorblockA{\textit{Department of Electrical Engineering} \\
+\textit{King Fahd University of Petroleum \& Minerals}\\
+Instructor: Dr.~Abdulaziz Al-Qwbaiban}
+}
+\maketitle
+
+\section{Introduction}
+Peer-to-Peer (P2P) energy trading has emerged as an alternative to Feed-in-Tariff and
+Demand Response schemes, with two main types: kilowatt (kW) and negawatt (nW) trading
+\cite{b1}. In kW trading, prosumers exchange physical electricity, allowing those with
+excess energy generation to sell directly to users experiencing energy deficit. A
+negawatt is a user's right to buy energy, created by a change in its consumption
+behaviour \cite{b2}: nW sellers reduce their scheduled demand so that nW buyers can
+consume more \cite{b1}. Both markets are cleared
+against a model of the distribution network, whose accuracy decides whether the
+cleared trades can be delivered and, for nW trades, verified.
+
+\section{Problem Background}
+A unified P2P framework that clears kW and nW trading together and gives every user
+access to Cloud Energy Storage (CES) was developed in \cite{b3,b4}. It is implemented
+on the IEEE 33-bus distribution system \cite{b5} in Fig.~\ref{fig:topology}, where 32
+users, 16 of whom own rooftop solar PV systems, share four CES batteries installed at
+the end of the main feeder and of each lateral branch. Trading is cleared day-ahead
+over 48 intervals of 30 minutes, and a nW seller is paid for the reduction it sells.
+The physical network is modelled using the linearized distribution power flow
+(LinDistFlow) approximation, obtained by neglecting the quadratic line-loss terms from
+the nonlinear branch-flow equations \cite{b6}. Through it, the grid operator enforces
+bus voltage limits of 0.9--1.1~p.u.\ and branch power limits on the net load scheduled
+at every bus \cite{b4}.
+
+\begin{figure}[h]
+\centerline{\includegraphics[width=0.6\columnwidth]{Topology.png}}
+\caption{IEEE 33-bus distribution network topology, showing the users, solar PV
+systems and CES batteries \cite{b4}.}
+\label{fig:topology}
+\end{figure}
+
+\section{Problem Statement}
+Two gaps are identified, each of which this work seeks to address:
+\begin{enumerate}
+\item \textbf{The cleared schedules are not validated against AC power flow.}
+LinDistFlow omits the losses on each branch and downstream of it, so limit violations
+in the actual network may go unreported. Unlike AC-constrained kW markets \cite{b7},
+the unified kW and nW market has not been checked against an exact AC power flow.
+
+\item \textbf{The delivery of a nW trade is not verified.} In \cite{b4}, the nW market
+clears when the reductions sold equal those bought, but how a seller's delivered
+reduction is verified is not specified. In real time, the operator sees only a few
+feeder measurements, while smart meter data arrive in 15-minute or longer intervals
+with delays of up to a day \cite{b8}, so it can only compare those measurements with
+the flows its model predicts. The omitted losses raise the measured flows just as an
+undelivered reduction does, so a false claim may hide in the model error, especially
+near the substation, where the omitted losses accumulate.
+\end{enumerate}
+
+\section{Objectives}
+\begin{enumerate}
+\item To develop a Newton--Raphson AC power flow solver for the IEEE 33-bus system,
+derived from first principles, and to validate it against MATPOWER.
+\item To quantify the error of LinDistFlow on the market's cleared schedules in bus
+voltages, branch flows, losses and branch-limit violations.
+\item To develop a Weighted Least Squares (WLS) state estimator based on the
+operator's LinDistFlow model, with bad-data detection.
+\item To find, at every bus, the smallest false nW claim that the estimator detects,
+and how it depends on the user's location on the feeder.
+\end{enumerate}
+
+\section{Methodology}
+\subsection{Market Schedules}
+The market of \cite{b4} is formulated in Julia with JuMP and solved with Gurobi as one
+centralized linear program. Its output is the active net load of every bus in every 
+interval, with base reactive loads and PV at unity power factor. The base case and one 
+case with tightened branch limits are evaluated.
+
+\subsection{Network Models and Linearization}
+The market's network model is LinDistFlow \cite{b4,b6}. It neglects the quadratic
+line-loss terms of the form $r_\ell (P_\ell^2 + Q_\ell^2)/V_\ell^2$, where $P_\ell$
+and $Q_\ell$ are the flows on branch $\ell$, $r_\ell$ its resistance and $V_\ell$ its
+sending-end voltage, so each branch carries exactly the net load downstream of it and
+the network losses are zero. The exact AC solution is obtained with the
+Newton--Raphson method \cite{b9}, using a bus admittance matrix built from the same
+branch data and bases (12.66~kV, 10~MVA), and is validated against MATPOWER
+\cite{b10}. The power flow solver, the estimator and the detection study are written
+in Python (Numpy \& Scipy). 
+\iffalse  from their derivations, without a power system library. 
+\fi
+\subsection{State Estimation and False-Claim Detection}
+Real-time measurements are generated from the exact AC solution at a few feeder
+locations. Because these are too few to estimate the full network state \cite{b8},
+the cleared net load of every bus is used as a pseudo-measurement, i.e., a substitute
+value taken from the market outcome rather than from a meter. The operator then estimates 
+the network state with a WLS state estimation approach, using its LinDistFlow model. False 
+nW claims are injected, and their size is increased until the estimator's bad-data detection 
+flags them.
+
+\begin{thebibliography}{00}
+\bibitem{b1} M. I. Azim, W. Tushar, T. K. Saha, C. Yuen, and D. Smith, ``Peer-to-peer kilowatt and negawatt trading: A review of challenges and recent advances in distribution networks,'' \textit{Renew. Sustain. Energy Rev.}, vol.~169, 2022.
+\bibitem{b2} W. Tushar \textit{et al.}, ``Challenges and prospects for negawatt trading in light of recent technological developments,'' \textit{Nature Energy}, vol.~5, no.~11, pp.~834--841, 2020.
+\bibitem{b3} E. Ismail, W. S. Tan, J. Q. Ling, and Y. K. Wu, ``A peer-to-peer kilowatt and negawatt trading considering cloud energy storage,'' in \textit{Proc. IEEE IAS Annu. Meeting}, 2025, pp.~1--8.
+\bibitem{b4} E. Ismail, ``A reinforcement learning-assisted ADMM framework for peer-to-peer kilowatt and negawatt trading with cloud energy storage,'' M.Eng.Sc. thesis, Monash Univ., 2026.
+\bibitem{b5} M. E. Baran and F. F. Wu, ``Network reconfiguration in distribution systems for loss reduction and load balancing,'' \textit{IEEE Trans. Power Del.}, vol.~4, no.~2, pp.~1401--1407, 1989.
+\bibitem{b6} M. E. Baran and F. F. Wu, ``Optimal sizing of capacitors placed on a radial distribution system,'' \textit{IEEE Trans. Power Del.}, vol.~4, no.~1, pp.~735--743, 1989.
+\bibitem{b7} J. Yang, K. Wang, F. Luo, and F. Wen, ``AC network-constrained peer-to-peer electricity market model in low-voltage power distribution networks,'' \textit{Int. J. Elect. Power Energy Syst.}, vol.~154, Art.~no.~109428, 2023.
+\bibitem{b8} A. Primadianto and C.-N. Lu, ``A review on distribution system state estimation,'' \textit{IEEE Trans. Power Syst.}, vol.~32, no.~5, pp.~3875--3883, 2017.
+\bibitem{b9} H. Saadat, \textit{Power System Analysis}, 3rd ed. PSA Publishing, 2010.
+\bibitem{b10} R. D. Zimmerman, C. E. Murillo-S{\'a}nchez, and R. J. Thomas, ``MATPOWER: Steady-state operations, planning, and analysis tools for power systems research and education,'' \textit{IEEE Trans. Power Syst.}, vol.~26, no.~1, pp.~12--19, 2011.\end{thebibliography}
+
+\end{document}
