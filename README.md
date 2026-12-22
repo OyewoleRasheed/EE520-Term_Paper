@@ -5,86 +5,43 @@ How Large a False Claim Can Hide on a Distribution Feeder?
 EE520 term paper, King Fahd University of Petroleum and Minerals (KFUPM).
 Authors: Ezzeldin Ismail and Rasheed Oyewole. Instructor: Dr. Abdulaziz Al-Qwbaiban.
 
-This repository holds the code and saved results behind the paper (submitted separately).
+This repository holds the code and saved results behind the term paper.
 
 ## What this is
 
-32 users on the IEEE 33-bus distribution feeder trade energy in a peer-to-peer market and share four
-cloud energy storage units. They trade kilowatts and negawatts, where a negawatt is a promised
-reduction in a user's own consumption. No meter reads a reduction, so the operator can check it only
-through its effect on the feeder. The market clears on a linear network model, LinDistFlow, which
-leaves out losses, and the operator sees only a few meters.
+32 users on the IEEE 33-bus feeder trade kilowatts and negawatts (promised consumption reductions) in a
+peer-to-peer market with four cloud energy storage units. No meter reads a reduction, and the market's
+network model, LinDistFlow, leaves out losses. The paper asks how large a false negawatt claim the operator
+can rule out from the cleared schedule and a few feeder meters.
 
-The paper asks how large a false negawatt claim the operator can rule out from the cleared schedule
-and a few feeder meters. Its three research questions are:
+| | Research question | Run |
+|---|---|---|
+| RQ1 | How wrong is the clearing model against the AC truth? | `run_objective1.py`, `run_objective2.py` |
+| RQ2 | Does the loss correction keep the verifier silent on honest days? | `run_objective3.py` |
+| RQ3 | What is the smallest detected false claim, and how does it compare with real sales? | `run_objective4.py` |
 
-| | Question | Paper section | Run |
-|---|---|---|---|
-| RQ1 | How wrong is the clearing model against the AC truth? | III, V-A, V-B | `run_objective1.py`, `run_objective2.py` |
-| RQ2 | Does the loss correction keep the verifier silent on honest days? | IV, V-C | `run_objective3.py` |
-| RQ3 | What is the smallest detected claim c* for each seller, meter placement and schedule accuracy, and how does it compare with real sales? | IV-D to IV-F, V-D, V-E | `run_objective4.py` |
-
-The scripts are named `run_objective1` to `run_objective4`, from the project's original plan.
-Objectives 1 and 2 answer RQ1, objective 3 answers RQ2 and objective 4 answers RQ3.
-
-The code uses numpy and scipy only. No power-system library is used. MATPOWER appears only as a
-saved reference run.
-
-**The market is not part of this repository.** The paper takes the cleared schedules of the authors'
-earlier kW/nW market with cloud energy storage (paper refs. [12], [13]) as given. Only its saved
-schedules and input data are included (`market_model/`, data files only). The code reads them and never
-re-solves the market.
-
-## Folders
+The code uses numpy and scipy only; MATPOWER appears only as a saved reference run. The market itself is
+not in this repository: only its saved schedules and input data are included (`market_model/`), taken from
+the authors' earlier work (paper refs. [12], [13]).
 
 | Folder | Content |
 |---|---|
-| `detection/` | Python code, tests and results |
-| `matpower/` | The IEEE 33-bus case (`case33bw.m`) and the saved MATPOWER reference run |
-| `market_model/` | The market's saved inputs and cleared schedules (data files only) |
+| `detection/` | Python code, tests and saved results |
+| `matpower/` | IEEE 33-bus case and the saved MATPOWER reference run |
+| `market_model/` | The market's saved inputs and cleared schedules (data only) |
 
-## Requirements
-
-- Python 3 with `venv` and `pip`. The code was tested with Python 3.13 on Windows.
-- Internet access once, to install numpy, scipy, pandas, matplotlib and pytest from `detection/requirements.txt`.
-- About 200 MB of disk space and a few minutes. No MATPOWER, Julia or GPU is needed.
-
-## Get the code
-
-Download the repository as a ZIP from GitHub and unzip it, or clone it:
+Needs Python 3 (tested with 3.13) and internet once for the packages.
 
 ```
 git clone https://github.com/OyewoleRasheed/EE520-Negawatt-Verification.git
 cd EE520-Negawatt-Verification
 ```
 
-The repository is private: sign in to GitHub with an account that has been given access.
-
-## Setup (once per machine)
-
-All commands start from the repository root (the folder that contains this README).
-
 Windows PowerShell:
 
 ```
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r detection\requirements.txt
-```
-
-Use PowerShell, not `cmd`. If `python` is not found, try `py -m venv .venv`.
-
-Mac or Linux:
-
-```
-python3 -m venv .venv
-.venv/bin/python -m pip install -r detection/requirements.txt
-```
-
-## Run
-
-Run everything from the `detection` folder. Windows PowerShell:
-
-```
 cd detection
 $env:PYTHONUTF8="1"
 ..\.venv\Scripts\python.exe -m pytest -q
@@ -95,77 +52,53 @@ $env:PYTHONUTF8="1"
 ..\.venv\Scripts\python.exe guide_figures.py
 ```
 
-Mac or Linux (replace `..\.venv\Scripts\python.exe` with `../.venv/bin/python`):
+Mac or Linux: use `python3 -m venv .venv`, install with `.venv/bin/python -m pip install -r detection/requirements.txt`,
+run `export PYTHONUTF8=1`, and replace `..\.venv\Scripts\python.exe` with `../.venv/bin/python`.
 
-```
-cd detection
-export PYTHONUTF8=1
-../.venv/bin/python -m pytest -q
-../.venv/bin/python run_objective1.py
-../.venv/bin/python run_objective2.py
-../.venv/bin/python run_objective3.py
-../.venv/bin/python run_objective4.py
-../.venv/bin/python guide_figures.py
-```
+| Command | What you should see |
+|---|---|
+| `pytest -q` | `55 passed` |
+| `run_objective1.py` | `total_loss_kw` 202.677, `min_vm` 0.9131 at bus 18, 3 iterations |
+| `run_objective2.py` | `day_ac_loss_kwh` 1617.6; `n_hidden_violations` 0 (Base) and 26 (−30%); `worst_overshoot_pct` 3.85 |
+| `run_objective3.py` | `max honest J, loss-corrected` 0.044 |
+| `run_objective4.py` | `n_thresholds` 1024, `n_ac_solves` 22820, mismatch about 1e-8 (about 30 s) |
+| `guide_figures.py` | prints nothing; figures appear under `detection/results/` |
 
-| Command | What it does | What you should see |
+Saved results are already included, so everything can also be read without running anything. Re-running
+rewrites `detection/results/`; the numbers are unchanged, and figure files may differ by a few bytes.
+If a command fails: `ModuleNotFoundError` means the packages are missing from `.venv` (repeat the install
+and call Python through `.venv`); `FileNotFoundError` means the scripts were not run from `detection/`;
+`UnicodeEncodeError` means `PYTHONUTF8` was not set.
+
+## Where the paper's numbers come from
+
+| Paper | Result | File under `detection/results/` |
 |---|---|---|
-| `pytest -q` | all tests | `55 passed` (10–20 s) |
-| `run_objective1.py` | NR solver against the MATPOWER report | `total_loss_kw` 202.677, `min_vm` 0.9131 at bus 18, 3 iterations |
-| `run_objective2.py` | LinDistFlow error on Base and −30% | `day_ac_loss_kwh` 1617.6, `n_hidden_violations` 0 and 26, `worst_overshoot_pct` 3.85 |
-| `run_objective3.py` | estimator on the honest day | `max honest J, loss-corrected` 0.044 |
-| `run_objective4.py` | smallest detected false claim | `n_thresholds` 1024, `n_ac_solves` 22820, `max_mismatch_pu` about 1e-8 (about 30 s) |
-| `guide_figures.py` | three more figures | prints nothing; the PNGs appear under `detection/results/` |
-
-Run the objectives in order, because `guide_figures.py` reads the CSVs that objectives 1 and 2 write.
-Re-running rewrites the files in `detection/results/`. The numbers stay the same; the figure files and
-the run time in `run_info.csv` may differ slightly.
-
-`PYTHONUTF8` is needed on Windows because some result files contain non-ASCII characters. Without it,
-`run_objective4.py` can stop with a `UnicodeEncodeError`.
-
-**Troubleshooting**
-- `ModuleNotFoundError`: the packages were not installed into `.venv`. Repeat the install command, and
-  call Python as `..\.venv\Scripts\python.exe` (or `../.venv/bin/python`), not plain `python`.
-- `FileNotFoundError` for a data file: run the scripts from inside the `detection` folder.
-- `UnicodeEncodeError`: set `PYTHONUTF8` as above and run the command again.
-
-## Where each number in the paper comes from
-
-Saved copies of all results are included, so they can be read without running anything. Each runner
-writes into its own folder under `detection/results/`.
-
-| Paper | Result | File |
-|---|---|---|
-| Sec. V-A | NR loss 202.677 kW, 3 iterations, minimum voltage 0.9131 pu at bus 18 | `obj1_validation/summary.csv` |
-| Table I, Fig. 3 | LinDistFlow error on Base and −30%: voltage, losses, 26 hidden violations | `obj2_lindistflow_error/summary.csv`, `losses.csv`, `hidden_violations.csv`, `ac_losses_per_interval.png` |
+| Sec. V-A | NR loss 202.677 kW, minimum voltage 0.9131 pu at bus 18 | `obj1_validation/summary.csv` |
+| Table I, Fig. 3 | LinDistFlow error on Base and −30%, 26 hidden violations | `obj2_lindistflow_error/` |
 | Sec. V-C | Honest-day J of the loss-corrected verifier, at most 0.044 | `obj3_estimator/honest_J.csv` |
-| Table II, Fig. 4 | Smallest detected claim c* by bus, setup and p | `obj4_detectability/scenario1_thresholds.csv`, `detectability_map.png` |
-| Sec. V-D, night versus peak | Interval 7 against interval 39 | `obj4_detectability/scenario3_night_vs_peak.csv` |
+| Table II, Fig. 4 | Smallest detected claim c* by bus, setup and p | `obj4_detectability/scenario1_thresholds.csv` |
+| Sec. V-D | Night (interval 7) against evening peak (interval 39) | `obj4_detectability/scenario3_night_vs_peak.csv` |
 
-The paper reports the **loss-corrected** verifier. The threshold files also hold the baseline operator
-(LinDistFlow without the loss correction), so `scenario1_thresholds.csv` has 1,024 rows and the paper's
-512 thresholds are its loss-corrected half. See the baseline-operator section at the end of this file.
+`scenario1_thresholds.csv` has 1,024 rows (two operators); the paper's 512 thresholds are the
+loss-corrected rows.
 
-The paper's headline results, all reproduced by the runs above:
+**Headline results**
+- **RQ1.** LinDistFlow overestimates the voltage at all 1,536 bus-intervals, by at most 1.57 × 10⁻³ pu, and
+  misses 1,617.6 kWh of losses over the Base day (the loss estimate recovers 95.3%). With active-power limits
+  at 70%, 26 branch overloads are hidden, by up to 3.85%.
+- **RQ2.** With the loss correction, the honest-day J stays below 0.05 in every interval.
+- **RQ3.** Thresholds range from 7.47 to 290.3 kW, against real sales of 4.3 to 9.58 kW. Only 3 of the 160
+  real-sale claims are caught (buses 19, 21 and 22, interval 7, five meters, p = 2%).
 
-- **RQ1.** LinDistFlow overestimates the voltage at all 1,536 bus-intervals, by at most 1.57 × 10⁻³ pu.
-  It misses 1,617.6 kWh of losses over the Base day, and the loss estimate recovers 1,541.0 kWh (95.3%).
-  With active-power limits at 70%, 26 branch overloads are hidden, by up to 3.85%.
-- **RQ2.** With the loss correction, the honest-day value of J stays below 0.05 in every interval. Without
-  it, the substation meter at p = 2% would alarm in all 48 honest intervals.
-- **RQ3.** Detection thresholds range from 7.47 to 290.3 kW, against real sales of 4.3 to 9.58 kW. Only 3 of
-  the 160 real-sale claims are caught: buses 19, 21 and 22, at interval 7, with five meters and p = 2%.
+**Limits.** Every threshold is a best case: exact AC meter readings with no noise, one feeder, one cleared day.
 
----
+## Detailed results (optional)
 
-# Detailed results
+Click a heading to expand it.
 
-The sections below go through the results one study part at a time, with the file each number comes from.
-The schedules come from the
-authors' earlier kW/nW market (paper refs. [12], [13]); its saved outputs are in [`market_model/`](market_model/).
-
-## How to read the numbers
+<details>
+<summary><b>How to read the numbers</b></summary>
 
 - **The verifier in the paper** is the loss-corrected operator: it uses LinDistFlow plus its own loss
   estimate $\hat{L}$ (paper Eq. (7)) as the expected meter readings. The code also runs a baseline
@@ -182,8 +115,10 @@ authors' earlier kW/nW market (paper refs. [12], [13]); its saved outputs are in
   readings are exact AC values with no noise, and honest users follow their schedules exactly. Noise is
   expected to make false claims easier to hide, but this study did not test it.
 
----
-## Objective 1: Newton–Raphson, validated against MATPOWER (paper Sec. III and V-A)
+</details>
+
+<details>
+<summary><b>Objective 1: Newton–Raphson, validated against MATPOWER (paper Sec. III and V-A)</b></summary>
 
 ### Aim
 
@@ -201,8 +136,8 @@ $10^{-8}$ pu, and generation equal to load plus losses.
 ### What was built
 
 - **To check it yourself:** from `detection/`, run `run_objective1.py` (it rewrites the results folder named
-  below), and `pytest -q` for the tests (`test_acpf.py` and `test_objective1.py`). The commands are in the Run section above.
-- **The solver:** `acpf.solve_acpf`,, with its analytic Jacobian.
+  below), and `pytest -q` for the tests (`test_acpf.py` and `test_objective1.py`). The commands are in the Quick start above.
+- **The solver:** `acpf.solve_acpf`, with its analytic Jacobian.
 - **The comparison:** `run_objective1.validate` compares it with MATPOWER at the case's nominal load.
 - **Tests:** `test_acpf.py` checks the solver, including its Jacobian against finite differences;
   `test_objective1.py` checks the match.
@@ -260,11 +195,10 @@ convergence Newton–Raphson should give on a well-conditioned radial feeder. Fr
 plays the real feeder: its sending-end flows are what the meters read in objectives 2–4. The match
 indicates that the errors reported later come from the LinDistFlow model, not from the solver.
 
----
+</details>
 
----
-
-## Objective 2: LinDistFlow error on the market's schedules (paper Sec. V-B, Table I, RQ1)
+<details>
+<summary><b>Objective 2: LinDistFlow error on the market's schedules (paper Sec. V-B, Table I, RQ1)</b></summary>
 
 ### Aim
 
@@ -280,7 +214,7 @@ run. Reported:
 ### What was built
 
 - **To check it yourself:** from `detection/`, run `run_objective2.py` (it rewrites the results folder named
-  below), and `pytest -q` for the tests (`test_lindistflow.py` and `test_objective2.py`). The commands are in the Run section above.
+  below), and `pytest -q` for the tests (`test_lindistflow.py` and `test_objective2.py`). The commands are in the Quick start above.
 - **The runs:** 96 AC solves, 48 intervals for each of the two runs, in `run_objective2.solve_schedule`.
   `run_objective2.analyse_run` builds the comparisons.
 - **The model check:** `lindistflow.lindistflow` recomputes the market's own flows and voltages and
@@ -387,11 +321,10 @@ Files are in `detection/results/obj2_lindistflow_error/`: `summary.csv`, `voltag
 - **$\hat{L}$ is a good estimate.** It captures 95.3% of the real losses, which is why the loss-corrected
   operator behaves well in objective 3.
 
----
+</details>
 
----
-
-## Objective 3: the WLS estimator and its alarm (paper Sec. IV-A to IV-C, V-C, RQ2)
+<details>
+<summary><b>Objective 3: the WLS estimator and its alarm (paper Sec. IV-A to IV-C, V-C, RQ2)</b></summary>
 
 ### Aim
 
@@ -406,7 +339,7 @@ uncertainty (paper Eqs. (12)–(13)).
 ### What was built
 
 - **To check it yourself:** from `detection/`, run `run_objective3.py` (it rewrites the results folder named
-  below), and `pytest -q` for the tests (`test_wls.py` and `test_objective3.py`). The commands are in the Run section above.
+  below), and `pytest -q` for the tests (`test_wls.py` and `test_objective3.py`). The commands are in the Quick start above.
 - **The estimator:** `wls.build_estimator`.
 - **The tables:** `run_objective3.tables`.
 - **Tests:** `test_wls.py` checks consistent data, gross errors, the H matrix and the σ rules;
@@ -457,9 +390,10 @@ setup) and `calibration.csv`.
 - **The loss correction removes this.** The loss estimate $\hat{L}$ is computed from the market's own
   flows and recovers 95.3% of the losses (objective 2), so almost no honest mismatch is left.
 
----
+</details>
 
-## Objective 4: the smallest false claim the estimator detects (paper Sec. IV-D to IV-F, V-D, V-E, RQ3)
+<details>
+<summary><b>Objective 4: the smallest false claim the estimator detects (paper Sec. IV-D to IV-F, V-D, V-E, RQ3)</b></summary>
 
 ### Aim
 
@@ -472,7 +406,7 @@ setup) and `calibration.csv`.
 ### What was built
 
 - **To check it yourself:** from `detection/`, run `run_objective4.py` (it rewrites the results folder named
-  below), and `pytest -q` for the tests (`test_claims.py` and `test_objective4.py`). The commands are in the Run section above.
+  below), and `pytest -q` for the tests (`test_claims.py` and `test_objective4.py`). The commands are in the Quick start above.
 - **Functions:** `run_objective4.scenario1` and `run_objective4.scenario3`, on top of
   `claims.smallest_claim_kw` and `claims.closed_form_claim_kw`.
 - **The run** takes 22,820 AC solves. Over all of them the largest final mismatch is
@@ -567,9 +501,10 @@ Files are in `detection/results/obj4_detectability/`:
 - **What might help (not tested).** A meter on every lateral, a smart meter at each user, and voltage or
   reactive-power measurements (paper Sec. V-E).
 
----
+</details>
 
-## The research questions, answered
+<details>
+<summary><b>The research questions, answered</b></summary>
 
 - **RQ1: how wrong is the clearing model?** LinDistFlow overestimates the voltage at all 1,536
   bus-intervals, by at most 1.57 × 10⁻³ pu, and no AC voltage falls below 0.9 pu. Its branch flows are
@@ -583,7 +518,10 @@ Files are in `detection/results/obj4_detectability/`:
   lateral, at night, with five meters and p = 2%. With the tested meters, a verifier built on the
   cleared schedule cannot verify typical negawatt sales of 4–10 kW.
 
-## Assumptions and limits
+</details>
+
+<details>
+<summary><b>Assumptions and limits</b></summary>
 
 - **Every threshold is a deterministic best case for the operator.** The meters have no noise, and
   honest users follow their schedules exactly.
@@ -606,7 +544,10 @@ Files are in `detection/results/obj4_detectability/`:
   have no test: no test case produces the "caught" label, and `scenario2_markdown` has no test. None of
   them changes the committed results.
 
-## Baseline operator and group claims
+</details>
+
+<details>
+<summary><b>Baseline operator and group claims</b></summary>
 
 The sections above follow the loss-corrected verifier. The code also runs the comparisons below.
 
