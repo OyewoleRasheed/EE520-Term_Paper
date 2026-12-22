@@ -72,9 +72,6 @@ expects. The detection code reads them and never re-solves the market.
 
 | `market\_model/` | The market's saved inputs and cleared schedules (data files only) |
 
-| `docs/guide/` | Guide to the code and the results |
-
-| `paper/` | The paper |
 
 
 
