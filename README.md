@@ -39,7 +39,9 @@ the authors' earlier work (paper refs. [12], [13]).
 | `wls.py` | WLS state estimator and chi-square alarm (objective 3) |
 | `claims.py` | Smallest false claim: full AC search and the closed form (objective 4) |
 | `schedules.py`, `paths.py`, `network.py` | Read the market's saved schedules and the 33-bus data |
-| `test_*.py` | The 55 tests |
+| `guide_figures.py`, `matpower_report.py`, `plotstyle.py` | Extra figures, reader for the saved MATPOWER report, plot style |
+| `run_objective1.py` to `run_objective4.py` | The four runners |
+| `tests/` | The 55 tests |
 
 The paper cites the authors' earlier market as [12] E. Ismail, W.-S. Tan, J. Q. Ling and Y.-K. Wu, "A
 peer-to-peer kilowatt and negawatt trading considering cloud energy storage," IEEE IAS Annu. Meeting, 2025,
@@ -50,10 +52,8 @@ trading with cloud energy storage," M.Eng.Sc. thesis, Monash Univ. Malaysia, 202
 
 Needs Python 3 (tested with 3.13) and internet once for the packages.
 
-```
-git clone https://github.com/OyewoleRasheed/EE520-Negawatt-Verification.git
-cd EE520-Negawatt-Verification
-```
+Download the repository (green **Code** button on GitHub, then **Download ZIP**) and unzip it, or clone it
+with `git clone` and the address from the same button. Open a terminal in the repository's main folder.
 
 Windows PowerShell:
 
